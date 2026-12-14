@@ -1,0 +1,1 @@
+Sorgenti dell'app (per modifiche future). index.html si genera con build_site.sh (tailwind 3.4.17 + concatenazione di demo_stub.js, cloud.js, app.js).
