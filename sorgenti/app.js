@@ -793,6 +793,7 @@ function Movimenti({data,month,setMonth}){
     data.sw.filter(x=>x.date.slice(0,7)===month).forEach(x=>{if(/ticket|buon/i.test(x.cat)&&/elisa/i.test(x.payer))a.push({id:x.id,date:x.date,d:x.desc,cat:'Buoni pasto di Elisa',v:x.total,box:'famiglia',src:'sw',payer:x.payer});else if(sws[x.id]&&sws[x.id].counted)a.push({id:x.id,date:x.date,d:x.desc,cat:x.cat,v:-x.total,box:'famiglia',src:'sw',payer:x.payer})});
     const gs=new Set();const used=new Set();const asg=new Set();const reimb=new Set();const usedS=new Set();const T=data.tx;const dd=(p,q)=>Math.abs((new Date(p)-new Date(q))/864e5);const isTr=(n)=>n.cat==='Trasferimento';
     T.filter(t=>t.amount>0&&whoOf(t,S)==='INPS').forEach(pp=>{asg.add(pp.id);const m=T.find(n=>n.amount<0&&!used.has(n.id)&&isTr(n)&&Math.abs(Math.abs(n.amount)-pp.amount)<0.005&&dd(n.date,pp.date)<=5);if(m){used.add(m.id);asg.add(m.id)}});
+    T.filter(t=>t.amount>0&&t.box==='famiglia'&&whoOf(t,S)==='M').forEach(pp=>{const o=T.find(n=>n.amount<0&&!used.has(n.id)&&n.box==='marco'&&Math.abs(Math.abs(n.amount)-pp.amount)<0.005&&dd(n.date,pp.date)<=4);if(o){used.add(o.id);gs.add(o.id)}});
     T.filter(t=>t.amount>0&&t.box==='famiglia'&&(whoOf(t,S)==='M'||whoOf(t,S)==='F')&&Math.abs(t.amount-S.fam)>0.005).forEach(pp=>{
       const o=T.find(n=>n.amount<0&&!used.has(n.id)&&n.box===pp.box&&isTr(n)&&Math.abs(Math.abs(n.amount)-pp.amount)<0.005&&dd(n.date,pp.date)<=4);
       if(o){used.add(o.id);gs.add(o.id);gs.add(pp.id);return}
