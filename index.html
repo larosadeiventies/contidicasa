@@ -743,7 +743,7 @@ function Altro({data,setData,vault,onReset,flash}){
     ${cx.cloud?html`<${Card} className="flex flex-col gap-2"><${Label}>Condivisione tra telefoni<//>
       <p className="text-sm">Account: <b>${cx.user}</b></p>
       <p className="text-sm text-mute">${{ok:'Sincronizzato.',busy:'Sincronizzazione in corso…',err:'Errore di sincronizzazione: riprova.',off:'Sei offline: le modifiche partono appena torna la rete.'}[cx.sync]}</p>
-      <div className="grid grid-cols-2 gap-2"><${Btn} onClick=${cx.syncNow}>Sincronizza ora<//><${Btn} kind="ghost" onClick=${cx.logout}>Esci<//></div><//>`:html`<${Card} className="flex flex-col gap-2"><${Label}>Condivisione tra telefoni<//>
+      <div className="grid grid-cols-2 gap-2"><${Btn} onClick=${cx.syncNow}>Sincronizza ora<//><${Btn} kind="ghost" onClick=${cx.logout}>Esci<//></div><div className="text-[11px] text-mute">Versione 15 dic · lettore Postepay</div><//>`:html`<${Card} className="flex flex-col gap-2"><${Label}>Condivisione tra telefoni<//>
       <p className="text-sm text-mute">In questa anteprima i dati stanno solo su questo telefono. La sincronizzazione e il login a due si attivano nel sito pubblicato.</p><//>`}
     ${!cx.cloud&&html`    <${Card} className="flex flex-col gap-2"><${Label}>Zona pericolosa<//>
       ${!conf?html`<${Btn} kind="ghost" onClick=${()=>setConf(true)}>Cancella tutti i dati<//>`:html`<p className="text-sm text-bad">Cancella conti, regole e password da questo telefono. Non si annulla.</p><div className="grid grid-cols-2 gap-2"><${Btn} kind="ghost" onClick=${()=>setConf(false)}>Annulla<//><${Btn} onClick=${onReset} className="!bg-bad">Cancella tutto<//></div>`}<//>`}
