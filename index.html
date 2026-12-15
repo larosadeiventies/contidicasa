@@ -115,21 +115,21 @@ const DEFAULT_RULES=[
 ['Spesa alimentare',['LINEA CASA','SC CARNI','AMOROMA','TIGRE','PESCHERIA','CONAD','PAM -','PEWEX','PANIFICIO','GUIDONIA','TODIS','LIDL','EUROSPIN','ESSELUNGA','CARREFOUR','COOP ','SUPERMERCAT']],
 ['Ristoranti e uscite',['OFFICINA ALIMENTAR','ALICE PIZZA','4 STAGIONI','CANTINETTA','ARVOLO','RISTORANTE','PIZZERIA','BAR ']],
 ['Condominio',['CONDOMINIO']],
-['Salute',['FARMACIA']],
+['Salute',['FARMACIA','PHARMA']],
 ['Abbigliamento',['ZALANDO','UPIM','OVS','TEZENIS','HENNES','HM ']],
-['Acquisti online',['AMAZON']],
+['Acquisti online',['AMAZON','AMZN']],
 ['Abbonamenti e telefono',['NETFLIX','PRIME','ILIAD','SPOTIFY']],
 ['Utenze',['PLENITUDE','OCTOPUS']],
 ['Carburante',['ENI 54266']],
 ['Auto e pedaggi',['TELEPASS']],
 ['Scuola',['CARTOLERIA','SCOLASTIC','SCUOLA','LIBRI CLASSE','FONDO CASSA','MENSA','ASILO']],
 ['Figli',['BALOCCHI','TANALIBRI','FELTRINELLI']],
-['Tasse e PA',['PAGOPA','MUN UFF']],
+['Tasse e PA',['PAGOPA','MUN UFF','APP IO']],
 ['Tabacchi',['SIGARETTE','TABACC']],
 ['Banca e commissioni',['CANONE CONTO','COMMISSION']],
 ['Mutuo',['RIMB. FINANZ','PAGAMENTO RATA']],
 ['Investimenti',['DIRECTA']],
-['Trasferimento',['POSTEPAY']]];
+['Trasferimento',['POSTEPAY','PRIMA ASSICURAZIONI']]];
 const norm=(d)=>String(d||'').toUpperCase().replace(/RIF:\S+/g,' ').replace(/\b(INST|BEN\.?|ORD\.?)\b/g,' ').split(/\s+/).filter(t=>t&&!/\d/.test(t)).join(' ');
 const ruleKey=(d)=>norm(d).split(' ').slice(0,4).join(' ');
 function categorize(desc,amount,causale,userRules){
@@ -195,6 +195,17 @@ function parseTable(rows){
     const iD=H.findIndex(x=>/^data/.test(x)),iDesc=H.findIndex(x=>/descr|causale|operazione|dettagli|tipologia|esercente/.test(x));
     const iA=H.findIndex(x=>/^importo|^amount|^valore/.test(x));
     const iIn=H.findIndex(x=>/entrate|avere|accredit/.test(x)),iOut=H.findIndex(x=>/uscite|dare|addebit/.test(x));
+    const iV=H.findIndex(x=>/^data valuta/.test(x));
+    if(iD>=0&&iDesc>=0&&iA>=0&&iV>=0&&/importo \(euro\)/.test(H[iA])&&/descrizione operazioni/.test(H[iDesc])){
+      const out=[];
+      for(const r of rows.slice(i+1)){const date=toISO(r[iV])||toISO(r[iD]);const a=toNum(r[iA]);if(!date||a==null)continue;
+        const raw=String(r[iDesc]||'').trim();
+        if(a>0&&/ricarica/i.test(raw))continue;
+        let d=raw.replace(/^Pagamento (E-Commerce|con codice QR|POS|Carta)\s*/i,'').replace(/\s+\d{2}\/\d{2}\/\d{4}\s+\d{1,2}[.:]\d{2}.*$/,'').replace(/\*\s*(?=[A-Z0-9]*\d)[A-Z0-9]+$/i,'').trim();
+        if(a>0)d=d.replace(/\b(TRN|DA)\b.*$/i,'').trim()||'Accredito';
+        out.push({date,desc:d||raw.slice(0,40),causale:'',amount:a});}
+      return {rows:out,kind:'Postepay'};
+    }
     if(iD>=0&&iDesc>=0&&(iA>=0||(iIn>=0&&iOut>=0))){
       const out=[];
       for(const r of rows.slice(i+1)){const date=toISO(r[iD]);if(!date)continue;
